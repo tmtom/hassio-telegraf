@@ -1,7 +1,7 @@
 # Telegraf app — user guide
 
 This is the full reference for the Telegraf app. The Documentation tab shows
-the short [setup guide](https://github.com/tmtom/hassio-telegraf/blob/v1.40.3.1/telegraf/DOCS.md).
+the short [setup guide](https://github.com/tmtom/hassio-telegraf/blob/v1.40.3.2/telegraf/DOCS.md).
 
 - [Options reference](#options-reference)
 - [Where the configuration lives](#where-the-configuration-lives)
@@ -23,10 +23,10 @@ editing.
 | Option | Default | Meaning |
 |---|---|---|
 | `mqtt_automatic` | `true` | Discover the MQTT broker via the Supervisor `mqtt` service (recommended with the Mosquitto app). Refreshed on every app start. |
-| `mqtt_host` | *(empty)* | Manual broker host, used when automatic discovery is off or fails. The official Mosquitto app is `core-mosquitto`. |
+| `mqtt_host` | *(empty)* | Manual broker host, used when automatic discovery is off or fails. The official Mosquitto app is `core-mosquitto`. **When set, all manual options override discovery.** |
 | `mqtt_port` | `1883` | Manual broker port. |
-| `mqtt_user` | *(empty)* | Manual broker user (empty = anonymous). |
-| `mqtt_password` | *(empty)* | Manual broker password. |
+| `mqtt_user` | *(empty)* | Manual broker user (empty = anonymous). Overrides the discovered user when set. |
+| `mqtt_password` | *(empty)* | Manual broker password. Overrides the discovered password when set. |
 
 Optional network ports (disabled by default; enable on the app's Network
 panel when a plugin needs them):
@@ -156,8 +156,11 @@ once an output is enabled (or keep it — it only costs log lines).
 Notes:
 
 - Values come from the Supervisor `mqtt` service (when `mqtt_automatic` is on)
-  or from the manual `mqtt_*` options; the manual option fills in when the API
-  is unavailable.
+  or from the manual `mqtt_*` options. An **explicitly set option always wins**
+  (`mqtt_host` set = fully manual; set `mqtt_user`/`mqtt_password` override the
+  discovered ones). When discovery and options both yield nothing, the log
+  warns that connections will be anonymous — empty credentials silently
+  produce `not Authorized` at startup.
 - They are exported **raw**: passwords may contain any character (verified
   with `"` and `\`). The same characters typed literally into the file must be
   valid TOML string escapes — prefer the variables for credentials.
@@ -290,6 +293,13 @@ as the input:
   - `Error running agent: starting input inputs.mqtt_consumer: ...` — the
     broker is unreachable or credentials are wrong (Telegraf fails the whole
     agent when an input cannot start; it does not retry at start).
+  - **`... : not Authorized`** — a CONNACK 5 from the broker: wrong/missing
+    credentials, or an **empty user/password** (anonymous connect to a broker
+    that requires auth). Check the `[run.sh] MQTT target: ... (user: ...,
+    password: set/empty, source: ...)` line first: it shows exactly what the
+    auto-wiring resolved. Fix by setting the `mqtt_*` options or literal
+    credentials in the config. Note the error never names the broker — with
+    several `mqtt_consumer` blocks the failing one may not be the obvious one.
   - `environment variable "X" not found` — a `${X}` reference without a
     defined variable; use `${X:-default}`.
   - The app **retries every 30 seconds** and logs
