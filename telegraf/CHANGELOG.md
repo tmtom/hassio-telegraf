@@ -5,6 +5,29 @@ All notable changes to the Telegraf app are documented here. The `version` in
 tracked in `telegraf/Dockerfile` (`ARG BUILD_FROM`) and, since `1.40.3.1`,
 embedded in the version itself.
 
+## 1.40.3.2 (2026-11-28)
+
+- **MQTT auto-wiring: fail loudly instead of silently going anonymous.** When
+  the Supervisor services call failed or returned no usable entry, run.sh
+  exported *empty* credentials; the seed-style `${TELEGRAF_MQTT_*}` blocks
+  then connected anonymously to `core-mosquitto` and died at startup with
+  `starting input inputs.mqtt_consumer: not Authorized` — a message pointing
+  at the broker, not at the wiring. The log now warns explicitly whenever no
+  credentials are resolved (and names "not Authorized" as the consequence),
+  and the startup summary shows `password: set/empty` alongside the target.
+- Discovery is more robust and transparent: the `/services/mqtt` payload is
+  accepted as an object *or* a list of services (first entry with a host
+  wins), HTTP failures are logged with the Supervisor's own error message
+  (e.g. `Service not enabled` — a services-registry desync, supervisor issue
+  #7212, cleared by restarting the broker app) instead of a generic
+  "unavailable".
+- **Explicit `mqtt_*` options now override the discovered values** (an
+  option the user typed beats discovery): `mqtt_host` set = fully manual
+  host/port/user/password; set `mqtt_user`/`mqtt_password` override the
+  discovered ones. Previously a successful discovery silently ignored all
+  manual options.
+- Docs: troubleshooting entry for `not Authorized` in USER_GUIDE.
+
 ## 1.40.3.1 (2026-11-09)
 
 - Version scheme is now **Telegraf-first**: `1.40.3.1` = Telegraf 1.40.3,

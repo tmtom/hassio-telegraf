@@ -40,8 +40,20 @@ tmtom/hassio-telegraf/
 - **MQTT auto-wiring**: manifest `services: [mqtt:want]` + `GET
   http://supervisor/services/mqtt` with `SUPERVISOR_TOKEN` (no `hassio_api`
   needed) → export `TELEGRAF_MQTT_{HOST,PORT,USERNAME,PASSWORD}` → the seed
-  consumes them via `${VAR:-default}` env substitution. Manual `mqtt_*`
-  options are the fallback. The payload is wrapped in `{"result","data"}`.
+  consumes them via `${VAR:-default}` env substitution. Explicit `mqtt_*`
+  options override discovery (`mqtt_host` set = fully manual). The payload is
+  wrapped in `{"result","data"}` (fields flat in `data`; accept a list too).
+  Failure modes learned the hard way (1.40.3.1, "not Authorized" hunt):
+  - The call can fail with `400 Service not enabled` while a broker app IS
+    running (Supervisor services registry desync, supervisor#7212) — log the
+    Supervisor's own `message`, fall back to manual options, WARN.
+  - **Empty credentials must never be exported silently**: the seed block
+    then connects anonymously and dies with
+    `starting input inputs.mqtt_consumer: not Authorized` (CONNACK 5) —
+    which reads like a broker/credentials problem while the config is fine.
+    One failing input kills the whole agent (see below).
+  - The `MQTT target:` log line (host, user, password set/empty, source) is
+    the FIRST thing to check on any MQTT auth failure.
 - **Strict env handling**: Telegraf ≥1.38 fails startup on undefined `${VAR}`.
   run.sh MUST export every variable the config references (empty is fine).
 - **Env substitution is at the TOML value level** (verified with passwords
