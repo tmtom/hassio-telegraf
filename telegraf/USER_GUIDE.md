@@ -1,7 +1,7 @@
 # Telegraf app — user guide
 
 This is the full reference for the Telegraf app. The Documentation tab shows
-the short [setup guide](https://github.com/tmtom/hassio-telegraf/blob/v1.40.3.2/telegraf/DOCS.md).
+the short [setup guide](https://github.com/tmtom/hassio-telegraf/blob/v1.40.4.1/telegraf/DOCS.md).
 
 - [Options reference](#options-reference)
 - [Where the configuration lives](#where-the-configuration-lives)

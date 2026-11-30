@@ -1,4 +1,4 @@
-ARG BUILD_FROM=telegraf:1.40.3
+ARG BUILD_FROM=telegraf:1.40.4
 FROM ${BUILD_FROM}
 
 # jq: parse /data/options.json and the Supervisor services payload in run.sh.

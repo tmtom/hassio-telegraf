@@ -5,6 +5,10 @@ All notable changes to the Telegraf app are documented here. The `version` in
 tracked in `telegraf/Dockerfile` (`ARG BUILD_FROM`) and, since `1.40.3.1`,
 embedded in the version itself.
 
+## 1.40.4.1 (2026-11-30)
+
+- Automated bump: Telegraf 1.40.3 → 1.40.4.
+
 ## 1.40.3.2 (2026-11-28)
 
 - **MQTT auto-wiring: fail loudly instead of silently going anonymous.** When
